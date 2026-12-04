@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waterborne outbreak risk check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9f0f1; --panel:#fbfdfd; --ink:#0f2a33; --muted:#52707a; --line:#c9d9dc;
+  --river:#1e7f86; --river-d:#145d63; --ok:#2f7d4f; --watch:#b9811a; --alarm:#b8402c;
+  --alarm-bg:#fbe9e4; --watch-bg:#fbf1da; --ok-bg:#e3f2e8;
+  --head:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Public Sans','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+:focus-visible{outline:3px solid var(--river);outline-offset:2px}
+header{background:var(--ink);color:#e9f0f1;padding:28px 20px 56px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font:700 clamp(1.7rem,4vw,2.5rem)/1.1 var(--head);margin:0 0 8px;letter-spacing:-.01em}
+header p{margin:0;max-width:60ch;color:#b5cdd3}
+.status{display:inline-flex;gap:8px;align-items:center;margin-top:16px;font-size:.875rem;color:#b5cdd3}
+.dot{width:9px;height:9px;border-radius:50%;background:#7b8f95}
+.dot.up{background:#5fd08a}.dot.down{background:#f08a75}
+main{max-width:1080px;margin:-36px auto 48px;padding:0 20px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px}
+h2{font:700 1.25rem/1.2 var(--head);margin:0 0 4px}
+.sub{margin:0 0 18px;color:var(--muted);font-size:.9rem}
+.field{padding:14px 0;border-top:1px solid var(--line)}
+.field:first-of-type{border-top:0}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+label,.lab{font-weight:600}
+.unit{color:var(--muted);font-weight:400;font-size:.875rem}
+.num{width:92px;padding:6px 8px;font:inherit;text-align:right;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input[type=range]{width:100%;margin:10px 0 4px;accent-color:var(--river)}
+.hint{display:flex;justify-content:space-between;gap:10px;font-size:.8125rem;color:var(--muted)}
+.chip{font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.out{background:var(--watch-bg);color:#80560a}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:8px}
+.seg input{position:absolute;opacity:0}
+.seg label{padding:8px 18px;cursor:pointer;font-weight:500;background:#fff}
+.seg input:checked+label{background:var(--river);color:#fff}
+.seg input:focus-visible+label{outline:3px solid var(--river);outline-offset:-3px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{font:600 1rem var(--body);padding:11px 20px;border-radius:8px;border:1px solid var(--river-d);cursor:pointer}
+.primary{background:var(--river);color:#fff}
+.primary:hover{background:var(--river-d)}
+.primary:disabled{opacity:.6;cursor:wait}
+.ghost{background:#fff;color:var(--river-d)}
+.ghost:hover{background:#eaf4f5}
+.sticky{position:sticky;top:16px}
+.empty{color:var(--muted);padding:18px 0 6px}
+.verdict{border-radius:8px;padding:16px;margin:6px 0 16px}
+.verdict.low{background:var(--ok-bg);color:#1d5535}
+.verdict.watch{background:var(--watch-bg);color:#6e4a07}
+.verdict.high{background:var(--alarm-bg);color:#80261a}
+.verdict h3{margin:0 0 2px;font:700 1.35rem/1.2 var(--head)}
+.verdict p{margin:0;font-size:.92rem}
+.pct{font:700 3rem/1 var(--head);letter-spacing:-.02em}
+.meter{position:relative;height:12px;border-radius:99px;margin:14px 0 6px;background:linear-gradient(90deg,var(--ok) 0 30%,var(--watch) 30% 50%,var(--alarm) 50% 100%)}
+.meter i{position:absolute;top:-5px;width:4px;height:22px;background:var(--ink);border-radius:2px;transform:translateX(-2px);transition:left .5s ease}
+.scale{display:flex;font-size:.75rem;color:var(--muted);justify-content:space-between}
+ul.flags{margin:10px 0 0;padding-left:20px}
+ul.flags li{margin:4px 0}
+.note{font-size:.8125rem;color:var(--muted);margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.err{background:var(--alarm-bg);color:#80261a;border-radius:8px;padding:12px 14px;margin-top:12px;font-size:.92rem}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Waterborne outbreak risk check</h1>
+    <p>Enter readings from one water sample. The model estimates how likely it is that 10 or more waterborne cases will be confirmed.</p>
+    <div class="status" role="status"><span class="dot" id="dot"></span><span id="statusText">Checking model connection…</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="h-in">
+    <h2 id="h-in">Water sample readings</h2>
+    <p class="sub">Drag a slider or type a value. Ranges match the data the model was trained on.</p>
+    <form id="form" novalidate>
+      <div class="field">
+        <div class="lab" id="col-lab">Coliform bacteria</div>
+        <div class="seg" role="radiogroup" aria-labelledby="col-lab">
+          <input type="radio" name="Coliform_Presence" id="c0" value="0" checked><label for="c0">Absent</label>
+          <input type="radio" name="Coliform_Presence" id="c1" value="1"><label for="c1">Present</label>
+        </div>
+      </div>
+      <div id="sliders"></div>
+      <div class="actions">
+        <button type="submit" class="primary" id="go">Check outbreak risk</button>
+        <button type="button" class="ghost" data-sample="clean">Try clean sample</button>
+        <button type="button" class="ghost" data-sample="bad">Try contaminated sample</button>
+      </div>
+    </form>
+  </section>
+
+  <aside class="card sticky" aria-live="polite" aria-labelledby="h-out">
+    <h2 id="h-out">Result</h2>
+    <div id="result"><p class="empty">Fill in the readings and select “Check outbreak risk”.</p></div>
+  </aside>
+</main>
+
+<script>
+// Feature order and names must match the model's training columns.
+const FIELDS = [
+  {k:'Turbidity_NTU', label:'Turbidity', unit:'NTU', min:0, max:25, step:0.01, def:1.4, ref:[0,5], refText:'Reference: up to 5 NTU'},
+  {k:'Nitrate_mg_L',  label:'Nitrate',   unit:'mg/L', min:0, max:50, step:0.01, def:25, ref:[0,50], refText:'Reference: up to 50 mg/L'},
+  {k:'Ammonia_mg_L',  label:'Ammonia',   unit:'mg/L', min:0, max:5, step:0.01, def:2.5, ref:[0,1.5], refText:'Reference: up to 1.5 mg/L'},
+  {k:'pH',            label:'pH',        unit:'',     min:6, max:9, step:0.01, def:7.4, ref:[6.5,8.5], refText:'Reference: 6.5 to 8.5'},
+  {k:'Temperature_C', label:'Water temperature', unit:'°C', min:0, max:40, step:0.1, def:25, ref:null, refText:'Context only'},
+  {k:'Humidity_',     label:'Humidity',  unit:'%',    min:10, max:100, step:0.1, def:75, ref:null, refText:'Context only'},
+];
+const SAMPLES = {
+  clean:{Coliform_Presence:0,Turbidity_NTU:0.6,Nitrate_mg_L:12,Ammonia_mg_L:0.8,pH:7.2,Temperature_C:22,Humidity_:65},
+  bad:{Coliform_Presence:1,Turbidity_NTU:10.2,Nitrate_mg_L:38,Ammonia_mg_L:4.1,pH:7.3,Temperature_C:27,Humidity_:84}
+};
+// Opened as a local file? Talk to the Flask server directly.
+const API = location.protocol === 'file:' ? 'http://127.0.0.1:5000' : '';
+
+const $ = s => document.querySelector(s);
+const sliders = $('#sliders');
+
+FIELDS.forEach(f => {
+  const d = document.createElement('div');
+  d.className = 'field';
+  d.innerHTML = `
+    <div class="row">
+      <label for="n-${f.k}">${f.label} <span class="unit">${f.unit}</span></label>
+      <input class="num" id="n-${f.k}" type="number" inputmode="decimal" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.def}">
+    </div>
+    <input type="range" id="r-${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.def}" aria-label="${f.label} slider">
+    <div class="hint"><span>${f.refText}</span><span class="chip" id="chip-${f.k}"></span></div>`;
+  sliders.appendChild(d);
+  const n = d.querySelector('.num'), r = d.querySelector('[type=range]');
+  const sync = src => { (src===n ? r : n).value = src.value; chip(f); };
+  n.addEventListener('input', () => sync(n));
+  r.addEventListener('input', () => sync(r));
+  chip(f);
+});
+
+function val(f){ return parseFloat($('#n-'+f.k).value); }
+function outside(f){
+  const v = val(f);
+  return f.ref && !isNaN(v) && (v < f.ref[0] || v > f.ref[1]);
+}
+function chip(f){
+  const c = $('#chip-'+f.k);
+  if(!f.ref){ c.textContent=''; c.className='chip'; return; }
+  const o = outside(f);
+  c.textContent = o ? 'Outside reference' : 'Within reference';
+  c.className = 'chip ' + (o ? 'out' : 'ok');
+}
+function setSample(s){
+  document.getElementById('c'+s.Coliform_Presence).checked = true;
+  FIELDS.forEach(f => { $('#n-'+f.k).value = s[f.k]; $('#r-'+f.k).value = s[f.k]; chip(f); });
+}
+document.querySelectorAll('[data-sample]').forEach(b =>
+  b.addEventListener('click', () => setSample(SAMPLES[b.dataset.sample])));
+
+// Backend status
+fetch(API + '/api/health').then(r => r.ok ? r.json() : Promise.reject())
+  .then(() => { $('#dot').className='dot up'; $('#statusText').textContent='Model connected'; })
+  .catch(() => { $('#dot').className='dot down'; $('#statusText').textContent='Model offline. Start the server with “python app.py”.'; });
+
+function payload(){
+  const p = { Coliform_Presence: Number(document.querySelector('[name=Coliform_Presence]:checked').value) };
+  for(const f of FIELDS){
+    const v = val(f);
+    if(isNaN(v)) throw new Error(`Enter a number for ${f.label}.`);
+    if(v < f.min || v > f.max) throw new Error(`${f.label} must be between ${f.min} and ${f.max} ${f.unit}.`.replace(/ \./,'.'));
+    p[f.k] = v;
+  }
+  return p;
+}
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const out = $('#result'), btn = $('#go');
+  let body;
+  try { body = payload(); }
+  catch(err){ out.innerHTML = `<div class="err">${err.message}</div>`; return; }
+  btn.disabled = true; btn.textContent = 'Checking…';
+  try{
+    const res = await fetch(API + '/api/predict', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || 'The server rejected the request.');
+    show(data, body);
+  }catch(err){
+    const offline = err instanceof TypeError;
+    out.innerHTML = `<div class="err">${offline ? 'Cannot reach the model server. Start it with “python app.py” and reload this page.' : err.message}</div>`;
+  }finally{
+    btn.disabled = false; btn.textContent = 'Check outbreak risk';
+  }
+});
+
+function show(d, body){
+  const p = d.probability, pct = Math.round(p*1000)/10;
+  const cls = p >= .5 ? 'high' : p >= .3 ? 'watch' : 'low';
+  const title = {high:'Outbreak likely', watch:'Watch closely', low:'Outbreak unlikely'}[cls];
+  const msg = {
+    high:'The model predicts 10 or more confirmed cases. Alert local health staff and retest the source.',
+    watch:'Below the outbreak threshold, but elevated. Retest soon and monitor nearby cases.',
+    low:'The model does not predict an outbreak for this sample.'
+  }[cls];
+  const flags = [];
+  if(body.Coliform_Presence === 1) flags.push('Coliform bacteria detected (the strongest signal in the training data)');
+  FIELDS.filter(outside).forEach(f => flags.push(`${f.label} is ${val(f)} ${f.unit}, outside the ${f.ref[0]}–${f.ref[1]} reference range`.replace(' ,',',')));
+  $('#result').innerHTML = `
+    <div class="verdict ${cls}">
+      <div class="pct">${pct}%</div>
+      <h3>${title}</h3>
+      <p>${msg}</p>
+    </div>
+    <div class="meter" role="img" aria-label="Outbreak probability ${pct} percent"><i style="left:${Math.min(Math.max(p*100,1),99)}%"></i></div>
+    <div class="scale"><span>0%</span><span>30%</span><span>50% outbreak threshold</span><span>100%</span></div>
+    <div class="lab" style="margin-top:16px">${flags.length ? 'Readings to look at' : 'Readings'}</div>
+    ${flags.length ? '<ul class="flags">'+flags.map(x=>`<li>${x}</li>`).join('')+'</ul>' : '<p class="sub" style="margin:4px 0 0">All readings are within their reference ranges and no coliform was found.</p>'}
+    <p class="note">The model flags an outbreak at 50% or higher. On held-out test data it was 94% accurate overall but caught about 74% of real outbreaks, so a low result does not rule one out. Use it as a screening aid alongside lab confirmation.</p>`;
+}
+</script>
+</body>
+</html>
