@@ -3,111 +3,441 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Waterborne outbreak risk check</title>
+<title>Waterborne Outbreak Risk Check</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#e9f0f1; --panel:#fbfdfd; --ink:#0f2a33; --muted:#52707a; --line:#c9d9dc;
-  --river:#1e7f86; --river-d:#145d63; --ok:#2f7d4f; --watch:#b9811a; --alarm:#b8402c;
-  --alarm-bg:#fbe9e4; --watch-bg:#fbf1da; --ok-bg:#e3f2e8;
-  --head:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
-  --body:'Public Sans','Segoe UI',system-ui,sans-serif;
+  --navy:#12263a; --navy-2:#1c3a57; --blue:#2a5d8a; --blue-d:#1f4768;
+  --paper:#f3f5f7; --panel:#ffffff; --line:#d3dbe3; --ink:#16222e; --muted:#566677;
+  --brass:#a98a4f;
+  --ok:#2d6a46; --ok-bg:#e4f0e8; --watch:#8a5f12; --watch-bg:#f6ecd5; --alarm:#9c3225; --alarm-bg:#f7e4df;
+  --head:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --body:'Source Sans 3','Segoe UI',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
-:focus-visible{outline:3px solid var(--river);outline-offset:2px}
-header{background:var(--ink);color:#e9f0f1;padding:28px 20px 56px}
-.wrap{max-width:1080px;margin:0 auto}
-h1{font:700 clamp(1.7rem,4vw,2.5rem)/1.1 var(--head);margin:0 0 8px;letter-spacing:-.01em}
-header p{margin:0;max-width:60ch;color:#b5cdd3}
-.status{display:inline-flex;gap:8px;align-items:center;margin-top:16px;font-size:.875rem;color:#b5cdd3}
-.dot{width:9px;height:9px;border-radius:50%;background:#7b8f95}
-.dot.up{background:#5fd08a}.dot.down{background:#f08a75}
-main{max-width:1080px;margin:-36px auto 48px;padding:0 20px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
-@media(max-width:860px){main{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px}
-h2{font:700 1.25rem/1.2 var(--head);margin:0 0 4px}
-.sub{margin:0 0 18px;color:var(--muted);font-size:.9rem}
-.field{padding:14px 0;border-top:1px solid var(--line)}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--body);min-height:100vh;display:flex;flex-direction:column}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+a{color:var(--blue-d)}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- Header / navigation ---------- */
+.site{background:var(--navy);color:#e8eef3;position:sticky;top:0;z-index:20;border-bottom:3px solid var(--brass)}
+.site .wrap{display:flex;align-items:center;gap:28px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:600 1.15rem/1 var(--head);white-space:nowrap}
+.brand svg{flex:none}
+.nav{display:flex;gap:4px;margin-left:8px}
+.nav a{color:#c3d1dd;text-decoration:none;padding:21px 14px 18px;border-bottom:3px solid transparent;margin-bottom:-3px;font-weight:500;font-size:.98rem}
+.nav a:hover{color:#fff}
+.nav a[aria-current=page]{color:#fff;border-bottom-color:var(--brass)}
+.status{margin-left:auto;display:inline-flex;gap:8px;align-items:center;font-size:.85rem;color:#b3c3d1;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#7b8f9d;flex:none}
+.dot.up{background:#6fcf93}.dot.down{background:#ee907c}
+.menu-btn{display:none;margin-left:auto;background:none;border:1px solid #3b5671;color:#fff;border-radius:6px;padding:7px 12px;font:500 .95rem var(--body);cursor:pointer}
+@media(max-width:820px){
+  .site .wrap{flex-wrap:wrap;gap:0;min-height:60px}
+  .brand{min-height:60px}
+  .menu-btn{display:block}
+  .status{order:3;width:100%;margin:0;padding:0 0 10px;display:none}
+  .nav{order:4;width:100%;margin:0;flex-direction:column;display:none;gap:0;padding-bottom:8px}
+  .site.open .nav,.site.open .status{display:flex}
+  .nav a{padding:12px 4px;border-bottom:1px solid #284560;margin:0}
+  .nav a[aria-current=page]{border-bottom-color:var(--brass)}
+}
+
+/* ---------- Shared type ---------- */
+h1,h2,h3{font-family:var(--head);color:var(--navy);margin:0}
+h1{font-size:clamp(2rem,4.6vw,3.1rem);line-height:1.12;font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.45rem,2.6vw,1.85rem);line-height:1.2;font-weight:600}
+h3{font-size:1.15rem;font-weight:600;line-height:1.3}
+p{margin:0 0 1em}
+.lede{font-size:1.1rem;color:var(--muted);max-width:62ch}
+main{flex:1}
+.section{padding:56px 0}
+.section + .section{border-top:1px solid var(--line)}
+.section.tint{background:#e9eef3}
+.section-head{max-width:64ch;margin-bottom:28px}
+.section-head p{color:var(--muted);margin:8px 0 0}
+
+/* ---------- Buttons ---------- */
+button,.btn{font:600 1rem var(--body);padding:11px 22px;border-radius:6px;border:1px solid var(--blue-d);cursor:pointer;text-decoration:none;display:inline-block;line-height:1.3}
+.primary{background:var(--blue);color:#fff}
+.primary:hover{background:var(--blue-d)}
+.primary:disabled{opacity:.6;cursor:wait}
+.ghost{background:#fff;color:var(--blue-d)}
+.ghost:hover{background:#eaf1f7}
+.on-dark.ghost{background:transparent;color:#fff;border-color:#6b87a1}
+.on-dark.ghost:hover{background:rgba(255,255,255,.08)}
+.on-dark.primary{background:#fff;color:var(--navy);border-color:#fff}
+.on-dark.primary:hover{background:#e3ebf2}
+
+/* ---------- Home ---------- */
+.hero{background:var(--navy);color:#e8eef3;position:relative;overflow:hidden}
+.hero .waves{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:48px;align-items:center;padding-top:72px;padding-bottom:80px}
+.hero h1{color:#fff}
+.hero .lede{color:#b9c9d7;margin:18px 0 28px}
+.hero .actions{display:flex;gap:12px;flex-wrap:wrap}
+.sheet{background:#f8fafb;color:var(--ink);border-radius:6px;padding:22px 24px;border-top:4px solid var(--brass);box-shadow:0 18px 40px -24px rgba(0,0,0,.6)}
+.sheet h2{font-size:1.1rem;margin-bottom:2px}
+.sheet .sub{margin:0 0 12px;font-size:.88rem;color:var(--muted)}
+.sheet table{width:100%;border-collapse:collapse;font-size:.95rem}
+.sheet td,.sheet th{padding:8px 0;border-top:1px solid var(--line);text-align:left;font-weight:400}
+.sheet td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr;gap:32px;padding-top:48px;padding-bottom:52px}}
+
+.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);background:var(--panel);border-radius:6px}
+.readings > div{padding:20px 22px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.readings > div:nth-child(3n){border-right:0}
+.readings > div:nth-last-child(-n+3){border-bottom:0}
+.readings h3{margin-bottom:4px}
+.readings p{margin:0;color:var(--muted);font-size:.95rem}
+@media(max-width:860px){
+  .readings{grid-template-columns:1fr 1fr}
+  .readings > div:nth-child(3n){border-right:1px solid var(--line)}
+  .readings > div:nth-child(2n){border-right:0}
+  .readings > div:nth-last-child(-n+3){border-bottom:1px solid var(--line)}
+  .readings > div:nth-last-child(-n+2){border-bottom:0}
+}
+@media(max-width:540px){
+  .readings{grid-template-columns:1fr}
+  .readings > div{border-right:0!important;border-bottom:1px solid var(--line)!important}
+  .readings > div:last-child{border-bottom:0!important}
+}
+
+.tiers{display:grid;grid-template-columns:3fr 2fr 5fr;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.tier{padding:20px 22px}
+.tier h3{margin-bottom:2px}
+.tier .range{font-weight:600;font-size:.95rem;margin-bottom:8px;display:block}
+.tier p{margin:0;font-size:.95rem}
+.tier.low{background:var(--ok-bg);color:#1d4b31}
+.tier.watch{background:var(--watch-bg);color:#5e410b}
+.tier.high{background:var(--alarm-bg);color:#702016}
+.tier h3{color:inherit}
+@media(max-width:760px){.tiers{grid-template-columns:1fr}}
+
+.caution{display:grid;grid-template-columns:auto 1fr;gap:18px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:6px;padding:22px 24px}
+.caution .big{font:700 2.4rem/1 var(--head);color:var(--navy)}
+.caution .big small{display:block;font:500 .85rem var(--body);color:var(--muted);margin-top:4px}
+.caution .figs{display:flex;gap:28px}
+@media(max-width:640px){.caution{grid-template-columns:1fr}}
+
+/* ---------- Page heads (sub pages) ---------- */
+.page-head{background:linear-gradient(180deg,#e4ebf1,var(--paper));border-bottom:1px solid var(--line);padding:40px 0 32px}
+.page-head .lede{margin:10px 0 0}
+
+/* ---------- Check page ---------- */
+.check{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start;padding:32px 0 56px}
+@media(max-width:900px){.check{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:24px 26px}
+.card h2{font-size:1.3rem;margin-bottom:2px}
+.sub{margin:0 0 18px;color:var(--muted);font-size:.92rem}
+.field{padding:15px 0;border-top:1px solid var(--line)}
 .field:first-of-type{border-top:0}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 label,.lab{font-weight:600}
 .unit{color:var(--muted);font-weight:400;font-size:.875rem}
-.num{width:92px;padding:6px 8px;font:inherit;text-align:right;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
-input[type=range]{width:100%;margin:10px 0 4px;accent-color:var(--river)}
-.hint{display:flex;justify-content:space-between;gap:10px;font-size:.8125rem;color:var(--muted)}
-.chip{font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.num{width:96px;padding:6px 9px;font:inherit;text-align:right;border:1px solid #b9c5d0;border-radius:4px;background:#fff;color:var(--ink)}
+input[type=range]{width:100%;margin:10px 0 4px;accent-color:var(--blue)}
+.hint{display:flex;justify-content:space-between;gap:10px;font-size:.84rem;color:var(--muted)}
+.chip{font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
 .chip.ok{background:var(--ok-bg);color:var(--ok)}
-.chip.out{background:var(--watch-bg);color:#80560a}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:8px}
+.chip.out{background:var(--watch-bg);color:var(--watch)}
+.seg{display:inline-flex;border:1px solid #b9c5d0;border-radius:6px;overflow:hidden;margin-top:8px}
 .seg input{position:absolute;opacity:0}
-.seg label{padding:8px 18px;cursor:pointer;font-weight:500;background:#fff}
-.seg input:checked+label{background:var(--river);color:#fff}
-.seg input:focus-visible+label{outline:3px solid var(--river);outline-offset:-3px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-button{font:600 1rem var(--body);padding:11px 20px;border-radius:8px;border:1px solid var(--river-d);cursor:pointer}
-.primary{background:var(--river);color:#fff}
-.primary:hover{background:var(--river-d)}
-.primary:disabled{opacity:.6;cursor:wait}
-.ghost{background:#fff;color:var(--river-d)}
-.ghost:hover{background:#eaf4f5}
-.sticky{position:sticky;top:16px}
-.empty{color:var(--muted);padding:18px 0 6px}
-.verdict{border-radius:8px;padding:16px;margin:6px 0 16px}
-.verdict.low{background:var(--ok-bg);color:#1d5535}
-.verdict.watch{background:var(--watch-bg);color:#6e4a07}
-.verdict.high{background:var(--alarm-bg);color:#80261a}
-.verdict h3{margin:0 0 2px;font:700 1.35rem/1.2 var(--head)}
-.verdict p{margin:0;font-size:.92rem}
+.seg label{padding:8px 20px;cursor:pointer;font-weight:500;background:#fff}
+.seg input:checked+label{background:var(--navy);color:#fff}
+.seg input:focus-visible+label{outline:3px solid var(--blue);outline-offset:-3px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.sticky{position:sticky;top:88px}
+@media(max-width:900px){.sticky{position:static}}
+.empty{color:var(--muted);padding:12px 0 4px}
+.verdict{border-radius:6px;padding:18px;margin:8px 0 16px}
+.verdict.low{background:var(--ok-bg);color:#1d4b31}
+.verdict.watch{background:var(--watch-bg);color:#5e410b}
+.verdict.high{background:var(--alarm-bg);color:#702016}
+.verdict h3{margin:2px 0 4px;font:700 1.35rem/1.2 var(--head);color:inherit}
+.verdict p{margin:0;font-size:.95rem}
 .pct{font:700 3rem/1 var(--head);letter-spacing:-.02em}
-.meter{position:relative;height:12px;border-radius:99px;margin:14px 0 6px;background:linear-gradient(90deg,var(--ok) 0 30%,var(--watch) 30% 50%,var(--alarm) 50% 100%)}
-.meter i{position:absolute;top:-5px;width:4px;height:22px;background:var(--ink);border-radius:2px;transform:translateX(-2px);transition:left .5s ease}
-.scale{display:flex;font-size:.75rem;color:var(--muted);justify-content:space-between}
+.meter{position:relative;height:12px;border-radius:99px;margin:16px 0 6px;background:linear-gradient(90deg,#4f9a6c 0 30%,#c79a3b 30% 50%,#b4503f 50% 100%)}
+.meter i{position:absolute;top:-5px;width:4px;height:22px;background:var(--navy);border-radius:2px;transform:translateX(-2px);transition:left .5s ease}
+.scale{display:flex;font-size:.76rem;color:var(--muted);justify-content:space-between;gap:4px}
 ul.flags{margin:10px 0 0;padding-left:20px}
 ul.flags li{margin:4px 0}
-.note{font-size:.8125rem;color:var(--muted);margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
-.err{background:var(--alarm-bg);color:#80261a;border-radius:8px;padding:12px 14px;margin-top:12px;font-size:.92rem}
-@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+.note{font-size:.84rem;color:var(--muted);margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.err{background:var(--alarm-bg);color:#702016;border-radius:6px;padding:12px 14px;margin-top:12px;font-size:.95rem}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}html{scroll-behavior:auto}}
+
+/* ---------- How it works / About ---------- */
+.prose{max-width:70ch}
+.prose h2{margin:36px 0 10px}
+.prose h2:first-child{margin-top:0}
+.prose ul{padding-left:20px;margin:0 0 1em}
+.prose li{margin:5px 0}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;max-width:70ch}
+.steps li{counter-increment:s;position:relative;padding:0 0 26px 54px}
+.steps li:last-child{padding-bottom:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;font:600 1.05rem/36px var(--head);text-align:center}
+.steps li::after{content:"";position:absolute;left:17px;top:42px;bottom:6px;width:2px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.steps h3{margin-bottom:2px}
+.steps p{margin:0;color:var(--muted)}
+pre{background:var(--navy);color:#d9e5ee;padding:16px 18px;border-radius:6px;overflow-x:auto;font:.9rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;margin:0 0 1em}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;background:#e4eaf0;padding:1px 5px;border-radius:3px}
+pre code{background:none;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel);margin:0 0 1.2em}
+table.ref{width:100%;border-collapse:collapse;min-width:420px}
+table.ref th,table.ref td{padding:11px 16px;text-align:left;border-bottom:1px solid var(--line)}
+table.ref th{background:#e9eef3;font-weight:600;font-size:.92rem}
+table.ref tr:last-child td{border-bottom:0}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+@media(max-width:820px){.twocol{grid-template-columns:1fr;gap:0}}
+
+/* ---------- Footer ---------- */
+footer{background:var(--navy);color:#a9bccb;font-size:.9rem;padding:26px 0;margin-top:auto}
+footer .wrap{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+footer a{color:#d6e2ec}
+footer p{margin:0}
 </style>
 </head>
 <body>
-<header>
+
+<header class="site" id="site">
   <div class="wrap">
-    <h1>Waterborne outbreak risk check</h1>
-    <p>Enter readings from one water sample. The model estimates how likely it is that 10 or more waterborne cases will be confirmed.</p>
+    <a class="brand" href="#home" aria-label="Waterborne Outbreak Risk Check, home">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2.5c3.6 4.6 7.3 8.1 7.3 12.3a7.3 7.3 0 0 1-14.6 0C5.7 10.600 9.400 7.100 13 2.500z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.800 15.500c1.300 1.700 3.100 2.200 4.400 2.200" fill="none" stroke="#a98a4f" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Waterborne Risk Check
+    </a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#home" data-link="home">Home</a>
+      <a href="#check" data-link="check">Check risk</a>
+      <a href="#how" data-link="how">How it works</a>
+      <a href="#about" data-link="about">About</a>
+    </nav>
     <div class="status" role="status"><span class="dot" id="dot"></span><span id="statusText">Checking model connection…</span></div>
   </div>
 </header>
 
 <main>
-  <section class="card" aria-labelledby="h-in">
-    <h2 id="h-in">Water sample readings</h2>
-    <p class="sub">Drag a slider or type a value. Ranges match the data the model was trained on.</p>
-    <form id="form" novalidate>
-      <div class="field">
-        <div class="lab" id="col-lab">Coliform bacteria</div>
-        <div class="seg" role="radiogroup" aria-labelledby="col-lab">
-          <input type="radio" name="Coliform_Presence" id="c0" value="0" checked><label for="c0">Absent</label>
-          <input type="radio" name="Coliform_Presence" id="c1" value="1"><label for="c1">Present</label>
+
+<!-- ================= HOME ================= -->
+<div class="view" id="view-home" data-view="home">
+  <section class="hero">
+    <svg class="waves" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#2c4a68" stroke-width="1.2">
+        <path d="M0 360 C150 320 300 400 450 360 S750 320 900 360 1100 400 1200 350"/>
+        <path d="M0 395 C150 355 300 435 450 395 S750 355 900 395 1100 435 1200 385"/>
+        <path d="M0 430 C150 390 300 470 450 430 S750 390 900 430 1100 470 1200 420"/>
+        <path d="M0 465 C150 425 300 505 450 465 S750 425 900 465 1100 505 1200 455"/>
+      </g>
+    </svg>
+    <div class="wrap">
+      <div>
+        <h1>Screen a water sample for waterborne outbreak risk</h1>
+        <p class="lede">Enter the readings from one water sample. A trained model estimates how likely it is that 10 or more waterborne disease cases will be confirmed, so health teams can decide what to retest first.</p>
+        <div class="actions">
+          <a class="btn primary on-dark" href="#check">Check a sample</a>
+          <a class="btn ghost on-dark" href="#how">How it works</a>
         </div>
       </div>
-      <div id="sliders"></div>
-      <div class="actions">
-        <button type="submit" class="primary" id="go">Check outbreak risk</button>
-        <button type="button" class="ghost" data-sample="clean">Try clean sample</button>
-        <button type="button" class="ghost" data-sample="bad">Try contaminated sample</button>
-      </div>
-    </form>
+      <aside class="sheet" aria-labelledby="sheet-h">
+        <h2 id="sheet-h">Reference ranges used</h2>
+        <p class="sub">Readings outside these are flagged in the result.</p>
+        <table>
+          <tbody>
+            <tr><th scope="row">Turbidity</th><td>0 to 5 NTU</td></tr>
+            <tr><th scope="row">Nitrate</th><td>0 to 50 mg/L</td></tr>
+            <tr><th scope="row">Ammonia</th><td>0 to 1.5 mg/L</td></tr>
+            <tr><th scope="row">pH</th><td>6.5 to 8.5</td></tr>
+          </tbody>
+        </table>
+      </aside>
+    </div>
   </section>
 
-  <aside class="card sticky" aria-live="polite" aria-labelledby="h-out">
-    <h2 id="h-out">Result</h2>
-    <div id="result"><p class="empty">Fill in the readings and select “Check outbreak risk”.</p></div>
-  </aside>
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>What the model looks at</h2>
+        <p>Seven readings from a single sample. Temperature and humidity are context for the model and have no reference range.</p>
+      </div>
+      <div class="readings">
+        <div><h3>Coliform bacteria</h3><p>Present or absent. The strongest signal in the training data.</p></div>
+        <div><h3>Turbidity</h3><p>How cloudy the water is, in NTU.</p></div>
+        <div><h3>Nitrate</h3><p>Dissolved nitrate, in mg/L.</p></div>
+        <div><h3>Ammonia</h3><p>Dissolved ammonia, in mg/L.</p></div>
+        <div><h3>pH</h3><p>Acidity of the sample, from 6 to 9 in this tool.</p></div>
+        <div><h3>Temperature and humidity</h3><p>Water temperature in °C and air humidity in %.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Reading the result</h2>
+        <p>The tool returns a probability. Three bands tell you what to do with it.</p>
+      </div>
+      <div class="tiers">
+        <div class="tier low"><h3>Outbreak unlikely</h3><span class="range">Below 30%</span><p>The model does not predict an outbreak for this sample.</p></div>
+        <div class="tier watch"><h3>Watch closely</h3><span class="range">30% to 50%</span><p>Elevated. Retest soon.</p></div>
+        <div class="tier high"><h3>Outbreak likely</h3><span class="range">50% or higher</span><p>The model predicts 10 or more confirmed cases. Alert local health staff and retest the source.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="caution">
+        <div class="figs">
+          <div class="big">94%<small>overall accuracy</small></div>
+          <div class="big">74%<small>of real outbreaks caught</small></div>
+        </div>
+        <div>
+          <h3>Use it as a screening aid</h3>
+          <p style="margin:4px 0 0;color:var(--muted)">These figures are from held-out test data. The model misses about one in four real outbreaks, so a low result does not rule one out. Always confirm with laboratory testing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= CHECK ================= -->
+<div class="view" id="view-check" data-view="check" hidden>
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Check a water sample</h1>
+      <p class="lede">Enter readings from one sample. The model estimates how likely it is that 10 or more waterborne cases will be confirmed.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="check">
+      <section class="card" aria-labelledby="h-in">
+        <h2 id="h-in">Water sample readings</h2>
+        <p class="sub">Drag a slider or type a value. Ranges match the data the model was trained on.</p>
+        <form id="form" novalidate>
+          <div class="field">
+            <div class="lab" id="col-lab">Coliform bacteria</div>
+            <div class="seg" role="radiogroup" aria-labelledby="col-lab">
+              <input type="radio" name="Coliform_Presence" id="c0" value="0" checked><label for="c0">Absent</label>
+              <input type="radio" name="Coliform_Presence" id="c1" value="1"><label for="c1">Present</label>
+            </div>
+          </div>
+          <div id="sliders"></div>
+          <div class="actions">
+            <button type="submit" class="primary" id="go">Check outbreak risk</button>
+            <button type="button" class="ghost" data-sample="clean">Try clean sample</button>
+            <button type="button" class="ghost" data-sample="bad">Try contaminated sample</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="card sticky" aria-live="polite" aria-labelledby="h-out">
+        <h2 id="h-out">Result</h2>
+        <div id="result"><p class="empty">Fill in the readings and select “Check outbreak risk”.</p></div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- ================= HOW IT WORKS ================= -->
+<div class="view" id="view-how" data-view="how" hidden>
+  <div class="page-head">
+    <div class="wrap">
+      <h1>How it works</h1>
+      <p class="lede">From a water sample to a risk estimate, in four steps.</p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="wrap">
+      <ol class="steps">
+        <li><h3>Collect the readings</h3><p>Test one water sample for coliform bacteria, turbidity, nitrate, ammonia and pH. Note the water temperature and the humidity.</p></li>
+        <li><h3>Enter them on the Check risk page</h3><p>Use the sliders or type exact values. Each reading shows whether it is within its reference range.</p></li>
+        <li><h3>The model scores the sample</h3><p>The page sends the readings to the model server, which returns the probability of 10 or more confirmed cases.</p></li>
+        <li><h3>Read the result and confirm in the lab</h3><p>An estimate of 50% or higher is flagged as an outbreak. Treat every result as a screening aid and confirm with laboratory testing.</p></li>
+      </ol>
+    </div>
+  </section>
+  <section class="section tint">
+    <div class="wrap twocol">
+      <div class="prose">
+        <h2>Reference ranges</h2>
+        <p>The result lists any reading that falls outside these ranges.</p>
+        <div class="tablewrap">
+          <table class="ref">
+            <thead><tr><th>Reading</th><th>Reference</th><th>Slider range</th></tr></thead>
+            <tbody>
+              <tr><td>Turbidity</td><td>Up to 5 NTU</td><td>0 to 25</td></tr>
+              <tr><td>Nitrate</td><td>Up to 50 mg/L</td><td>0 to 50</td></tr>
+              <tr><td>Ammonia</td><td>Up to 1.5 mg/L</td><td>0 to 5</td></tr>
+              <tr><td>pH</td><td>6.5 to 8.5</td><td>6 to 9</td></tr>
+              <tr><td>Temperature</td><td>Context only</td><td>0 to 40 °C</td></tr>
+              <tr><td>Humidity</td><td>Context only</td><td>10 to 100 %</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="prose">
+        <h2>Run the model server</h2>
+        <p>The page needs the Flask server running to give results. Start it from the project folder:</p>
+        <pre><code>python app.py</code></pre>
+        <p>The page checks <code>/api/health</code> on load and sends readings to <code>/api/predict</code>. The status light in the header shows whether the model is connected.</p>
+        <p>If you open this file directly from disk, it talks to <code>http://127.0.0.1:5000</code>.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= ABOUT ================= -->
+<div class="view" id="view-about" data-view="about" hidden>
+  <div class="page-head">
+    <div class="wrap">
+      <h1>About this project</h1>
+      <p class="lede">A machine learning model that screens water samples for waterborne outbreak risk.</p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="wrap twocol">
+      <div class="prose">
+        <h2>Purpose</h2>
+        <p>Waterborne disease outbreaks are easier to contain when contaminated sources are found early. This project predicts, from the readings of a single water sample, whether an outbreak of 10 or more confirmed cases is likely.</p>
+        <h2>The model</h2>
+        <p>The model is trained on water quality readings and learns which combinations point to an outbreak. It flags an outbreak at a probability of 50% or higher. Coliform presence was the strongest signal in the training data.</p>
+        <p>Inputs, in training order:</p>
+        <ul>
+          <li>Coliform presence</li>
+          <li>Turbidity (NTU), nitrate (mg/L), ammonia (mg/L)</li>
+          <li>pH</li>
+          <li>Water temperature (°C) and humidity (%)</li>
+        </ul>
+      </div>
+      <div class="prose">
+        <h2>Performance</h2>
+        <p>On held-out test data the model was 94% accurate overall and caught about 74% of real outbreaks.</p>
+        <h2>Limits</h2>
+        <ul>
+          <li>About one in four real outbreaks is missed, so a low result does not rule one out.</li>
+          <li>It scores one sample at a time and cannot see trends across sources or days.</li>
+          <li>It is not a substitute for laboratory confirmation or public health judgement.</li>
+        </ul>
+        <p><a class="btn primary" href="#check">Check a sample</a></p>
+      </div>
+    </div>
+  </section>
+</div>
+
 </main>
+
+<footer>
+  <div class="wrap">
+    <p>Waterborne Outbreak Risk Check. An AI/ML screening aid, not a diagnostic tool.</p>
+    <p><a href="#home">Home</a> &nbsp;|&nbsp; <a href="#check">Check risk</a> &nbsp;|&nbsp; <a href="#how">How it works</a> &nbsp;|&nbsp; <a href="#about">About</a></p>
+  </div>
+</footer>
 
 <script>
 // Feature order and names must match the model's training columns.
@@ -129,6 +459,28 @@ const API = location.protocol === 'file:' ? 'http://127.0.0.1:5000' : '';
 const $ = s => document.querySelector(s);
 const sliders = $('#sliders');
 
+/* ---------- Page navigation (hash based, single HTML file) ---------- */
+const VIEWS = {home:'Waterborne Outbreak Risk Check', check:'Check risk | Waterborne Risk Check', how:'How it works | Waterborne Risk Check', about:'About | Waterborne Risk Check'};
+function route(){
+  let v = location.hash.replace('#','');
+  if(!VIEWS[v]) v = 'home';
+  document.querySelectorAll('.view').forEach(el => { el.hidden = el.dataset.view !== v; });
+  document.querySelectorAll('[data-link]').forEach(a => {
+    if(a.dataset.link === v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+  });
+  document.title = VIEWS[v];
+  $('#site').classList.remove('open');
+  $('#menuBtn').setAttribute('aria-expanded','false');
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+$('#menuBtn').addEventListener('click', () => {
+  const open = $('#site').classList.toggle('open');
+  $('#menuBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+route();
+
+/* ---------- Form ---------- */
 FIELDS.forEach(f => {
   const d = document.createElement('div');
   d.className = 'field';
